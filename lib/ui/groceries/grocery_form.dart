@@ -66,6 +66,31 @@ class _NewItemState extends State<NewItem> {
     Navigator.of(context).pop(newGrocery);
   }
 
+  String? validateName(String? value) {
+    if (value == null || value.isEmpty) {
+      return "Please enter a name";
+    }
+    return null;
+  }
+
+  String? validateQuantity(String? value) {
+    if (value == null || value.isEmpty) {
+      return "Please enter a quantity";
+    }
+    final qty = int.tryParse(value);
+    if (qty == null || qty <= 0) {
+      return 'Quantity must be a positive number';
+    }
+    return null;
+  }
+
+  String? validateCategory(GroceryCategory? value) {
+    if (value != null && Grocery.notEdibleCategories.contains(value)) {
+      return 'Please select an edible category';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -81,12 +106,7 @@ class _NewItemState extends State<NewItem> {
                 controller: _nameController,
                 maxLength: 50,
                 decoration: const InputDecoration(label: Text('Name')),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return "Please enter a name";
-                  }
-                  return null;
-                },
+                validator: (value) => validateName(value),
               ),
               const SizedBox(height: 10),
               Row(
@@ -98,16 +118,7 @@ class _NewItemState extends State<NewItem> {
                       decoration: const InputDecoration(
                         label: Text('Quantity'),
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return "Please enter a quantity";
-                        }
-                        final qty = int.tryParse(value);
-                        if (qty == null || qty <= 0) {
-                          return 'Quantity must be a positive number';
-                        }
-                        return null;
-                      },
+                      validator: (value) => validateQuantity(value),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -137,6 +148,7 @@ class _NewItemState extends State<NewItem> {
                           });
                         }
                       },
+                      validator: (value) => validateCategory(value),
                     ),
                   ),
                 ],

@@ -11,6 +11,13 @@ class Grocery {
 
   Grocery({required this.name, required this.quantity, required this.category})
     : id = uuid.v4();
+
+  static const List<GroceryCategory> notEdibleCategories = [
+    GroceryCategory.convenience,
+    GroceryCategory.hygiene,
+    GroceryCategory.other,
+    GroceryCategory.spices,
+  ];
 }
 
 enum GroceryCategory {

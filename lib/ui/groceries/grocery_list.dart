@@ -23,6 +23,31 @@ class _GroceryListState extends State<GroceryList> {
     }
   }
 
+  void onDelete(Grocery grocery) {
+    final index = dummyGroceryItems.indexOf(grocery);
+    if (index == -1) return;
+
+    final removeGrocery = dummyGroceryItems[index];
+
+    setState(() {
+      dummyGroceryItems.removeAt(index);
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Grocery Deleted"),
+        action: SnackBarAction(
+          label: "UNDO",
+          onPressed: () {
+            setState(() {
+              dummyGroceryItems.insert(index, removeGrocery);
+            });
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget content = const Center(child: Text('No items added yet.'));
@@ -31,8 +56,15 @@ class _GroceryListState extends State<GroceryList> {
       content = ListView.builder(
         itemCount: dummyGroceryItems.length,
         itemBuilder: (context, index) {
-          return GroceryTile(grocery: dummyGroceryItems[index]);
+          final grocery = dummyGroceryItems[index];
+          return GroceryTile(grocery: grocery, onDismissed: () => onDelete(grocery));
         },
+      );
+    } else {
+      content = Center(
+        child: Text(
+          "Empty list of grocery! Click + button to add your list of grocery.",
+        ),
       );
     }
 
@@ -52,16 +84,26 @@ class _GroceryListState extends State<GroceryList> {
 }
 
 class GroceryTile extends StatelessWidget {
-  const GroceryTile({super.key, required this.grocery});
+  const GroceryTile({super.key, required this.grocery, required this.onDismissed});
 
   final Grocery grocery;
+  final VoidCallback onDismissed;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Container(width: 15, height: 15, color: grocery.category.color),
-      title: Text(grocery.name),
-      trailing: Text(grocery.quantity.toString()),
+    return Dismissible(
+      key: Key(grocery.id),
+      direction: DismissDirection.horizontal,
+      onDismissed: (direction) => onDismissed(),
+      child: ListTile(
+        leading: Container(
+          width: 15,
+          height: 15,
+          color: grocery.category.color,
+        ),
+        title: Text(grocery.name),
+        trailing: Text(grocery.quantity.toString()),
+      ),
     );
   }
 }
