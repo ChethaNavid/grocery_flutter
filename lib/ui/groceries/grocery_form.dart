@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../../models/grocery.dart';
 
 class NewItem extends StatefulWidget {
-  const NewItem({super.key});
+  const NewItem({super.key, this.grocery, required this.isEdited});
+
+  final Grocery? grocery;
+  final bool isEdited;
 
   @override
   State<NewItem> createState() {
@@ -12,7 +15,7 @@ class NewItem extends StatefulWidget {
 
 class _NewItemState extends State<NewItem> {
   // Default settings
-  static const defautName = "New grocery";
+  static const defaultName = "New grocery";
   static const defaultQuantity = 1;
   static const defaultCategory = GroceryCategory.fruit;
 
@@ -28,8 +31,14 @@ class _NewItemState extends State<NewItem> {
     super.initState();
 
     // Initialize intputs with default settings
-    _nameController.text = defautName;
-    _quantityController.text = defaultQuantity.toString();
+    if (widget.isEdited) {
+      _nameController.text = widget.grocery!.name;
+      _quantityController.text = widget.grocery!.quantity.toString();
+      _selectedCategory = widget.grocery!.category;
+    } else {
+      _nameController.text = defaultName;
+      _quantityController.text = defaultQuantity.toString();
+    }
   }
 
   @override
@@ -44,13 +53,29 @@ class _NewItemState extends State<NewItem> {
   void onReset() {
     // Will be implemented later - Reset all fields to the initial values
     setState(() {
-      _nameController.text = defautName;
+      _nameController.text = defaultName;
       _quantityController.text = defaultQuantity.toString();
       _selectedCategory = defaultCategory;
     });
   }
 
   void onAdd() {
+    // Will be implemented later - Create and return the new grocery
+    if (!_formKey.currentState!.validate()) return;
+
+    final groceryName = _nameController.text;
+    final quantity = int.parse(_quantityController.text);
+
+    final newGrocery = Grocery(
+      name: groceryName,
+      quantity: quantity,
+      category: _selectedCategory,
+    );
+
+    Navigator.of(context).pop(newGrocery);
+  }
+
+  void onEdit() {
     // Will be implemented later - Create and return the new grocery
     if (!_formKey.currentState!.validate()) return;
 
@@ -94,7 +119,9 @@ class _NewItemState extends State<NewItem> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add a new item')),
+      appBar: AppBar(
+        title: widget.isEdited ? Text('Edit item') : Text('Add a new item'),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(12),
         child: Form(
@@ -159,8 +186,10 @@ class _NewItemState extends State<NewItem> {
                 children: [
                   TextButton(onPressed: onReset, child: const Text('Reset')),
                   ElevatedButton(
-                    onPressed: onAdd,
-                    child: const Text('Add Item'),
+                    onPressed: widget.isEdited ? onEdit : onAdd,
+                    child: widget.isEdited
+                        ? Text('Edit Item')
+                        : Text('Add Item'),
                   ),
                 ],
               ),
